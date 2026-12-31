@@ -74,3 +74,7 @@ label_structure.py
 results/**/fimo_runs/
 results/**/fastas/
 *.fa
+
+# analysis outputs under results/ are cited by the paper
+!results/**/*.csv
+!results/**/*.png
