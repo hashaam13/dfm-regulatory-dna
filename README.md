@@ -10,6 +10,19 @@ Promoter data: https://zenodo.org/records/7943307 &nbsp;|&nbsp; Enhancer data: h
 A companion paper benchmarking a parameter-matched LSTM against the same baselines lives at
 https://github.com/hashaam13/flow, which shares the data and much of the evaluation code.
 
+## Environment
+
+```bash
+conda create -n flow_matching python=3.10 && conda activate flow_matching
+pip install -r requirements.txt
+```
+
+`requirements.txt` lists the packages the code imports, unpinned: we did not record exact versions at the
+time the reported runs were made, so pinning them here would be a guess. The enhancer pipeline, which is
+every number in the paper, needs only the core block; the promoter block pulls in a heavy genomics stack
+and can be skipped. The `motif` evaluation stage additionally needs `fimo` from the MEME suite, which we
+install in a separate environment (`conda activate flow` in `slurm/motif_*.sh`).
+
 ## Layout
 
 ```
