@@ -7,7 +7,7 @@
 set -e
 source ~/.bashrc
 conda activate flow
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 python evaluation/run_seq_analysis.py \
   --dataset "Melanoma Enhancer:data/DeepMEL2_data.pkl:output_samples/mel_uncond_mask_s0.npy" \
   --out_dir results/motif_mel --only motif \

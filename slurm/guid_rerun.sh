@@ -7,7 +7,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 CKPT=checkpoints/deepmel2_cnn_uniform_epoch_900.pth
 OUT=output_samples/guid_ep900
 for SPACE in logit prob; do

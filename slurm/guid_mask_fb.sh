@@ -8,7 +8,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 CKPT=checkpoints/deepflybrain_cnn_mask_cond_epoch_900.pth
 OUT=output_samples/guid_mask_fb_ep900
 for SPACE in logit prob; do

@@ -7,7 +7,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 python training/dna_flow.py dataset=deepmel2 model=cnn source_distribution=uniform \
   train.epochs=1000 train.batch_size=256 train.lr=5e-4 model.p_dropout=0.0 \
   train.classifier_free_guidance=false

@@ -7,7 +7,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 for N in 20 50 70; do
   python sampling/dgm_sample.py --mode cfg --guidance_space prob --cfg_scales 2 --nfe $N \
     --classes 1 2 3 4 5 --n_samples 1000 --seeds 0 1 2 \

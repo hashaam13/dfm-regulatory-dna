@@ -1,0 +1,26 @@
+# Core: enhancer training, sampling and evaluation (everything in the paper's
+# enhancer pipeline). Versions are not pinned here; see the note in README.md.
+torch
+numpy
+scipy
+pandas
+matplotlib
+seaborn
+flow_matching
+einops
+hydra-core
+omegaconf
+tqdm
+python-Levenshtein
+statsmodels
+
+# Promoter experiments only (utils/selene_utils.py, utils/promoter_dataset.py).
+# These pull in a heavy genomics stack and are not needed to reproduce any
+# enhancer result.
+selene-sdk
+pyfaidx
+pyranges
+pyBigWig
+cooler
+cooltools
+pytabix

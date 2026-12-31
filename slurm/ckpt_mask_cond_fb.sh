@@ -8,7 +8,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 FBCLF='checkpoints/classifiers/clsDNAclean_cnn_1stack_2023-12-30_15-01-30/epoch=15-step=10480.ckpt'
 python evaluation/ckpt_select.py \
   --ckpt_glob 'checkpoints/deepflybrain_cnn_mask_cond_epoch_*.pth' \

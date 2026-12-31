@@ -7,7 +7,7 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd ~/flow
+cd "$(dirname "$(readlink -f "$0")")/.."
 CLF=checkpoints/classifiers/clsMELclean_cnn_dropout02_2023-12-31_12-26-28/epoch=9-step=5540.ckpt
 python evaluation/ckpt_select.py \
   --ckpt_glob 'checkpoints/melcond_transformer_epoch_*.pth' \
