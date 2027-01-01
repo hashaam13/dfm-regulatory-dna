@@ -211,6 +211,12 @@ def main():
             print(f"wrote {args.out_npy}")
 
     n_gen, n_seqs, _ = samples.shape
+
+    # The denoiser is finished with; SEI is large and wants the room.
+    model = None
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     sei, seifeatures = load_sei(args.sei_model, args.sei_names, device)
     h3k4 = seifeatures[1].str.strip().values == "H3K4me3"
 
@@ -229,11 +235,16 @@ def main():
                 prof = sei_profile(one_hot, sei, device)
                 gen_h3k4[g, i:i + args.sei_batch] = prof[:, h3k4].mean(axis=1)
             print(f"  scored generation {g + 1}/{n_gen}")
+        # A separate loader: --batch_size sizes generation, which SEI cannot take.
+        # SEI sees 4096-long inputs, so 1024 of them is a single 3.75 GiB allocation.
+        sei_loader = DataLoader(test_ds, batch_size=args.sei_batch, shuffle=False,
+                                num_workers=args.workers, pin_memory=True)
         off = 0
-        for batch in loader:
+        for batch in sei_loader:
             prof = sei_profile(batch[:, :, :4].to(device), sei, device)
             test_h3k4[off:off + prof.shape[0]] = prof[:, h3k4].mean(axis=1)
             off += prof.shape[0]
+        print(f"  scored {off} test sequences")
 
     per_gen = [float(((gen_h3k4[g] - test_h3k4) ** 2).mean()) for g in range(n_gen)]
     mean_mse = float(np.mean(per_gen))
