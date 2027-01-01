@@ -8,7 +8,10 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd "$(dirname "$(readlink -f "$0")")/.."
+# sbatch copies this script to a spool dir, so $0 cannot locate the repo.
+REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+cd "$REPO"
+[ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 
 CKPT=/home/hmuhammad/flow/checkpoints/promoter_masked1_epoch_600.pth
 NPY=output_samples/promoter_masked1_ep600.npy

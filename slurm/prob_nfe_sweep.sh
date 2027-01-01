@@ -7,7 +7,10 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd "$(dirname "$(readlink -f "$0")")/.."
+# sbatch copies this script to a spool dir, so $0 cannot locate the repo.
+REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+cd "$REPO"
+[ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 for N in 20 50 70; do
   python sampling/dgm_sample.py --mode cfg --guidance_space prob --cfg_scales 2 --nfe $N \
     --classes 1 2 3 4 5 --n_samples 1000 --seeds 0 1 2 \

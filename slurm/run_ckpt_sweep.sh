@@ -8,7 +8,10 @@ set -e
 
 source ~/.bashrc
 conda activate flow_matching
-cd "$(dirname "$(readlink -f "$0")")/.."
+# sbatch copies this script to a spool dir, so $0 cannot locate the repo.
+REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+cd "$REPO"
+[ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 
 FB=data/DeepFlyBrain_data.pkl
 FBCLF='checkpoints/classifiers/clsDNAclean_cnn_1stack_2023-12-30_15-01-30/epoch=15-step=10480.ckpt'

@@ -7,7 +7,10 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd "$(dirname "$(readlink -f "$0")")/.."
+# sbatch copies this script to a spool dir, so $0 cannot locate the repo.
+REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+cd "$REPO"
+[ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 CLF=checkpoints/classifiers/clsMELclean_cnn_dropout02_2023-12-31_12-26-28/epoch=9-step=5540.ckpt
 python evaluation/ckpt_select.py \
   --ckpt_glob 'checkpoints/melcond_transformer_epoch_*.pth' \

@@ -7,7 +7,10 @@
 set -e
 source ~/.bashrc
 conda activate flow_matching
-cd "$(dirname "$(readlink -f "$0")")/.."
+# sbatch copies this script to a spool dir, so $0 cannot locate the repo.
+REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+cd "$REPO"
+[ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 CKPT=checkpoints/deepmel2_cnn_uniform_epoch_900.pth
 OUT=output_samples/guid_ep900
 for SPACE in logit prob; do
