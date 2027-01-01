@@ -248,22 +248,27 @@ def main():
 
     per_gen = [float(((gen_h3k4[g] - test_h3k4) ** 2).mean()) for g in range(n_gen)]
     mean_mse = float(np.mean(per_gen))
-    stderr = float(np.std(per_gen, ddof=1) / np.sqrt(n_gen)) if n_gen > 1 else float("nan")
+    # Both are reported: the manuscript's promoter table quotes the standard
+    # deviation over generations, which is sqrt(n_gen) times the standard error.
+    sd = float(np.std(per_gen, ddof=1)) if n_gen > 1 else float("nan")
+    stderr = sd / np.sqrt(n_gen) if n_gen > 1 else float("nan")
 
     for g, v in enumerate(per_gen):
         print(f"generation {g}: MSE {v:.4f}")
-    print(f"\nMean MSE: {mean_mse:.4f}  StdErr: {stderr:.4f}  (n_gen={n_gen}, n_seqs={n_seqs})")
+    print(f"\nMean MSE: {mean_mse:.6f}  SD: {sd:.6f}  StdErr: {stderr:.6f}"
+          f"  (n_gen={n_gen}, n_seqs={n_seqs})")
+    print(f"as the manuscript table prints it: {mean_mse:.3f} +/- {sd:.3f}")
 
     if args.out_csv:
         os.makedirs(os.path.dirname(args.out_csv) or ".", exist_ok=True)
         with open(args.out_csv, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["ckpt", "arch", "source", "nfe", "generation", "mse",
-                        "mean_mse", "stderr_mse", "n_gen", "n_seqs"])
+                        "mean_mse", "sd_mse", "stderr_mse", "n_gen", "n_seqs"])
             for g, v in enumerate(per_gen):
                 w.writerow([args.ckpt or args.samples, arch, args.source, args.nfe,
-                            g, f"{v:.6f}", f"{mean_mse:.6f}", f"{stderr:.6f}",
-                            n_gen, n_seqs])
+                            g, f"{v:.6f}", f"{mean_mse:.6f}", f"{sd:.6f}",
+                            f"{stderr:.6f}", n_gen, n_seqs])
         print(f"wrote {args.out_csv}")
 
 
