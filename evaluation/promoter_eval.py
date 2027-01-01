@@ -185,13 +185,16 @@ def main():
                    help="DataLoader workers; match --cpus-per-task under SLURM")
     p.add_argument("--sei_model", default="data/promoter_design/best.sei.model.pth.tar")
     p.add_argument("--sei_names", default="data/promoter_design/target.sei.names")
+    p.add_argument("--split", default="test", choices=["valid", "test"],
+                   help="select candidate checkpoints on valid; report the winner on test")
     p.add_argument("--samples", help="score this .npy instead of generating")
     p.add_argument("--out_npy")
     p.add_argument("--out_csv")
     args = p.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    test_ds = PromoterDataset(split="test", n_tsses=100000, rand_offset=0)
+    test_ds = PromoterDataset(split=args.split, n_tsses=100000, rand_offset=0)
+    print(f"split: {args.split}")
     loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
                         num_workers=args.workers, pin_memory=True)
 
@@ -263,11 +266,11 @@ def main():
         os.makedirs(os.path.dirname(args.out_csv) or ".", exist_ok=True)
         with open(args.out_csv, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["ckpt", "arch", "source", "nfe", "generation", "mse",
+            w.writerow(["ckpt", "arch", "split", "source", "nfe", "generation", "mse",
                         "mean_mse", "sd_mse", "stderr_mse", "n_gen", "n_seqs"])
             for g, v in enumerate(per_gen):
-                w.writerow([args.ckpt or args.samples, arch, args.source, args.nfe,
-                            g, f"{v:.6f}", f"{mean_mse:.6f}", f"{sd:.6f}",
+                w.writerow([args.ckpt or args.samples, arch, args.split, args.source,
+                            args.nfe, g, f"{v:.6f}", f"{mean_mse:.6f}", f"{sd:.6f}",
                             f"{stderr:.6f}", n_gen, n_seqs])
         print(f"wrote {args.out_csv}")
 

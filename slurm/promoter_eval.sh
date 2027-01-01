@@ -13,11 +13,14 @@ REPO="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
 cd "$REPO"
 [ -d evaluation ] && [ -d sampling ] || { echo "not the repo root: $REPO" >&2; exit 1; }
 
-# sbatch slurm/promoter_eval.sh [/path/to/checkpoint.pth]
+# sbatch slurm/promoter_eval.sh /path/to/checkpoint.pth [valid|test]
+# Select among candidate epochs on valid, then report the winner on test.
 CKPT="${1:-/home/hmuhammad/flow/checkpoints/promoter_masked1_epoch_600.pth}"
-TAG=$(basename "$CKPT" .pth)
+SPLIT="${2:-test}"
+TAG=$(basename "$CKPT" .pth)_${SPLIT}
 NPY="output_samples/${TAG}.npy"
 CSV="results/${TAG}.csv"
+echo "split:      $SPLIT"
 echo "checkpoint: $CKPT"
 echo "samples:    $NPY"
 echo "results:    $CSV"
@@ -27,9 +30,9 @@ echo "results:    $CSV"
 # of regenerating them.
 if [ -f "$NPY" ]; then
   echo "samples already present, scoring only"
-  python evaluation/promoter_eval.py --samples "$NPY" --workers 4 --out_csv "$CSV"
+  python evaluation/promoter_eval.py --samples "$NPY" --split "$SPLIT" --workers 4 --out_csv "$CSV"
 else
   python evaluation/promoter_eval.py \
-    --ckpt "$CKPT" --source mask --n_gen 5 --nfe 100 --workers 4 \
+    --ckpt "$CKPT" --split "$SPLIT" --source mask --n_gen 5 --nfe 100 --workers 4 \
     --out_npy "$NPY" --out_csv "$CSV"
 fi
