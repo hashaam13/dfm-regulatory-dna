@@ -2,7 +2,6 @@
 #SBATCH --job-name=promoter_eval
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
 #SBATCH --time=24:00:00
 #SBATCH --output=promoter_eval_out.txt
 #SBATCH --error=promoter_eval_err.txt
