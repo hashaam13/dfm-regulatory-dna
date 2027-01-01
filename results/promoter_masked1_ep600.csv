@@ -1,0 +1,6 @@
+ckpt,arch,source,nfe,generation,mse,mean_mse,stderr_mse,n_gen,n_seqs
+output_samples/promoter_masked1_ep600.npy,n/a (scored from file),mask,100,0,0.030512,0.029992,0.000174,5,7497
+output_samples/promoter_masked1_ep600.npy,n/a (scored from file),mask,100,1,0.029417,0.029992,0.000174,5,7497
+output_samples/promoter_masked1_ep600.npy,n/a (scored from file),mask,100,2,0.029977,0.029992,0.000174,5,7497
+output_samples/promoter_masked1_ep600.npy,n/a (scored from file),mask,100,3,0.030024,0.029992,0.000174,5,7497
+output_samples/promoter_masked1_ep600.npy,n/a (scored from file),mask,100,4,0.030030,0.029992,0.000174,5,7497
