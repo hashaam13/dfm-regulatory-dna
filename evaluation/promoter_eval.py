@@ -212,26 +212,28 @@ def main():
 
     n_gen, n_seqs, _ = samples.shape
     sei, seifeatures = load_sei(args.sei_model, args.sei_names, device)
+    h3k4 = seifeatures[1].str.strip().values == "H3K4me3"
 
-    gen_pred = np.zeros((n_gen, n_seqs, N_SEI_FEATURES))
-    test_pred = np.zeros((n_seqs, N_SEI_FEATURES))
+    # Only the per-sequence mean over H3K4me3 features is ever used, so reduce
+    # each batch as it is scored. Keeping every feature would hold
+    # (n_gen + 1) x n_seqs x 21907 floats -- over 7 GB at n_gen=5 -- to compute
+    # 0.3 MB of means, and the job is killed on any node without that headroom.
+    gen_h3k4 = np.zeros((n_gen, n_seqs))
+    test_h3k4 = np.zeros(n_seqs)
     with torch.no_grad():
         for g in range(n_gen):
             for i in range(0, n_seqs, args.sei_batch):
                 chunk = torch.as_tensor(samples[g, i:i + args.sei_batch],
                                         dtype=torch.long, device=device)
                 one_hot = torch.nn.functional.one_hot(chunk, num_classes=5).float()[:, :, :4]
-                gen_pred[g, i:i + args.sei_batch] = sei_profile(one_hot, sei, device)
+                prof = sei_profile(one_hot, sei, device)
+                gen_h3k4[g, i:i + args.sei_batch] = prof[:, h3k4].mean(axis=1)
             print(f"  scored generation {g + 1}/{n_gen}")
         off = 0
         for batch in loader:
             prof = sei_profile(batch[:, :, :4].to(device), sei, device)
-            test_pred[off:off + prof.shape[0]] = prof
+            test_h3k4[off:off + prof.shape[0]] = prof[:, h3k4].mean(axis=1)
             off += prof.shape[0]
-
-    h3k4 = seifeatures[1].str.strip().values == "H3K4me3"
-    gen_h3k4 = gen_pred[:, :, h3k4].mean(axis=2)
-    test_h3k4 = test_pred[:, h3k4].mean(axis=1)
 
     per_gen = [float(((gen_h3k4[g] - test_h3k4) ** 2).mean()) for g in range(n_gen)]
     mean_mse = float(np.mean(per_gen))
