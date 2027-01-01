@@ -170,6 +170,34 @@ sample size claimed in a caption is one the table's own data uses, and that a qu
 validation-selected checkpoint rather than the test-split minimum. Exit status 1 on any mismatch. It prints
 what it cannot check — the published baselines and the values carried from the earlier manuscript.
 
+## Reproducing the promoter results
+
+Promoters are scored differently from enhancers: the metric is the mean squared error between the
+H3K4me3 SEI profile of the generated sequences and that of the held-out test sequences, not FBD.
+
+All nine inputs the promoter dataset needs -- the reference genome and its memmap, the FANTOM TSS table,
+the CAGE bigwigs and blacklists, the SEI model and its feature names -- are read from
+`data/promoter_design/` relative to the repository root. They are not in the repo; the Zenodo record for
+the promoter data is cited in the paper.
+
+```bash
+python evaluation/promoter_eval.py \
+  --ckpt checkpoints/promoter_masked1_epoch_600.pth \
+  --source mask --n_gen 5 --nfe 100 \
+  --out_npy output_samples/promoter_masked1_ep600.npy \
+  --out_csv results/promoter_masked1_ep600.csv
+```
+
+This generates and scores in one pass. Pass `--samples <file.npy>` to score sequences generated earlier
+instead.
+
+Checkpoints exist under two different promoter models: those written before December 2026 carry the CNN
+of `architectures/promoter_model.py`, later ones the transformer of `architectures/promotor_model_trans.py`.
+The file name does not record which. By default `--arch auto` loads the checkpoint into each architecture
+in turn under `strict=True` and keeps the one whose keys and shapes match exactly, printing the resolved
+architecture and its parameter count before sampling begins. A checkpoint matching neither is an error:
+loading it non-strictly would leave layers at their initialisation and still produce sequences.
+
 ## FBD
 
 `utils/dgm_utils.py` provides two estimators. `fbd_fixed` computes Tr sqrt(S1 S2) as the sum of
