@@ -181,6 +181,8 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--batch_size", type=int, default=1024)
     p.add_argument("--sei_batch", type=int, default=128)
+    p.add_argument("--workers", type=int, default=4,
+                   help="DataLoader workers; match --cpus-per-task under SLURM")
     p.add_argument("--sei_model", default="data/promoter_design/best.sei.model.pth.tar")
     p.add_argument("--sei_names", default="data/promoter_design/target.sei.names")
     p.add_argument("--samples", help="score this .npy instead of generating")
@@ -191,7 +193,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     test_ds = PromoterDataset(split="test", n_tsses=100000, rand_offset=0)
     loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
-                        num_workers=4, pin_memory=True)
+                        num_workers=args.workers, pin_memory=True)
 
     if args.samples:
         samples = np.load(args.samples)
