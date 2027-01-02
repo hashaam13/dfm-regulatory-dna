@@ -1,0 +1,6 @@
+ckpt,arch,split,source,nfe,generation,mse,mean_mse,sd_mse,stderr_mse,n_gen,n_seqs
+/home/hmuhammad/flow/checkpoints/promoter_masked_epoch_500.pth,cnn,test,mask,100,0,0.029421,0.029005,0.000559,0.000250,5,7497
+/home/hmuhammad/flow/checkpoints/promoter_masked_epoch_500.pth,cnn,test,mask,100,1,0.028477,0.029005,0.000559,0.000250,5,7497
+/home/hmuhammad/flow/checkpoints/promoter_masked_epoch_500.pth,cnn,test,mask,100,2,0.028390,0.029005,0.000559,0.000250,5,7497
+/home/hmuhammad/flow/checkpoints/promoter_masked_epoch_500.pth,cnn,test,mask,100,3,0.029085,0.029005,0.000559,0.000250,5,7497
+/home/hmuhammad/flow/checkpoints/promoter_masked_epoch_500.pth,cnn,test,mask,100,4,0.029649,0.029005,0.000559,0.000250,5,7497
