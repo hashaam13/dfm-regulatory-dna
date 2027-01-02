@@ -189,6 +189,7 @@ def main():
                    help="select candidate checkpoints on valid; report the winner on test")
     p.add_argument("--samples", help="score this .npy instead of generating")
     p.add_argument("--out_npy")
+    p.add_argument("--out_npz", help="per-sequence arrays the figure script needs")
     p.add_argument("--out_csv")
     args = p.parse_args()
 
@@ -229,6 +230,14 @@ def main():
     # 0.3 MB of means, and the job is killed on any node without that headroom.
     gen_h3k4 = np.zeros((n_gen, n_seqs))
     test_h3k4 = np.zeros(n_seqs)
+    # Kept for the figures: GC fraction, base composition and the target
+    # expression each sequence was conditioned on. Accumulated here because this
+    # is the only pass that holds both the samples and the real sequences.
+    gen_gc = np.zeros((n_gen, n_seqs))
+    test_gc = np.zeros(n_seqs)
+    gen_bp = np.zeros((SEQ_LEN, 4))
+    test_bp = np.zeros((SEQ_LEN, 4))
+    target_exp = np.zeros(n_seqs)
     with torch.no_grad():
         for g in range(n_gen):
             for i in range(0, n_seqs, args.sei_batch):
@@ -237,6 +246,9 @@ def main():
                 one_hot = torch.nn.functional.one_hot(chunk, num_classes=5).float()[:, :, :4]
                 prof = sei_profile(one_hot, sei, device)
                 gen_h3k4[g, i:i + args.sei_batch] = prof[:, h3k4].mean(axis=1)
+                oh = one_hot.cpu().numpy()
+                gen_gc[g, i:i + args.sei_batch] = oh[:, :, 1:3].sum(axis=(1, 2)) / SEQ_LEN
+                gen_bp += oh.sum(axis=0) / (n_gen * n_seqs)
             print(f"  scored generation {g + 1}/{n_gen}")
         # A separate loader: --batch_size sizes generation, which SEI cannot take.
         # SEI sees 4096-long inputs, so 1024 of them is a single 3.75 GiB allocation.
@@ -245,8 +257,14 @@ def main():
         off = 0
         for batch in sei_loader:
             prof = sei_profile(batch[:, :, :4].to(device), sei, device)
-            test_h3k4[off:off + prof.shape[0]] = prof[:, h3k4].mean(axis=1)
-            off += prof.shape[0]
+            n = prof.shape[0]
+            test_h3k4[off:off + n] = prof[:, h3k4].mean(axis=1)
+            b = batch.numpy()
+            test_gc[off:off + n] = b[:, :, 1:3].sum(axis=(1, 2)) / SEQ_LEN
+            test_bp += b[:, :, :4].sum(axis=0) / n_seqs
+            # Signal track, trimmed as in the original analysis, back from log10.
+            target_exp[off:off + n] = (10 ** b[:, 12:-12, 4] - 1).sum(axis=-1)
+            off += n
         print(f"  scored {off} test sequences")
 
     per_gen = [float(((gen_h3k4[g] - test_h3k4) ** 2).mean()) for g in range(n_gen)]
@@ -261,6 +279,14 @@ def main():
     print(f"\nMean MSE: {mean_mse:.6f}  SD: {sd:.6f}  StdErr: {stderr:.6f}"
           f"  (n_gen={n_gen}, n_seqs={n_seqs})")
     print(f"as the manuscript table prints it: {mean_mse:.3f} +/- {sd:.3f}")
+
+    if args.out_npz:
+        os.makedirs(os.path.dirname(args.out_npz) or ".", exist_ok=True)
+        np.savez_compressed(args.out_npz, gen_h3k4=gen_h3k4, test_h3k4=test_h3k4,
+                            gen_gc=gen_gc, test_gc=test_gc, gen_bp=gen_bp,
+                            test_bp=test_bp, target_exp=target_exp,
+                            split=args.split, ckpt=str(args.ckpt or args.samples))
+        print(f"wrote {args.out_npz}")
 
     if args.out_csv:
         os.makedirs(os.path.dirname(args.out_csv) or ".", exist_ok=True)
